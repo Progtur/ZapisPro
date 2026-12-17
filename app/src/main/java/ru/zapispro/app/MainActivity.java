@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
                     "  return 'none';" +
                     "})();",
                     result -> {
-                        if (""closed"".equals(result)) {
+                        if (result != null && result.contains("closed")) {
                             return;
                         }
                         long now = System.currentTimeMillis();
