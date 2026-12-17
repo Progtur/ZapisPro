@@ -65,7 +65,6 @@ svg.ico{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap
 .mtitle{font-size:18px;font-weight:800;margin-bottom:12px}
 .fld{margin-bottom:11px}.fld label{display:block;font-size:12px;font-weight:600;color:var(--txt2);margin-bottom:4px}
 
-/* Clean infinite drum picker without blue box */
 .wheel-wrap{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--surf2);border:1px solid var(--brd);border-radius:14px;height:132px;overflow:hidden;margin-bottom:4px;user-select:none}
 .wheel-lines{position:absolute;left:16px;right:16px;top:44px;height:44px;border-top:1.5px solid var(--brd);border-bottom:1.5px solid var(--brd);pointer-events:none;z-index:1}
 .wheel-fade-t{position:absolute;top:0;left:0;right:0;height:38px;background:linear-gradient(to bottom,var(--surf2),transparent);pointer-events:none;z-index:3}
@@ -238,7 +237,6 @@ let st={
   list:JSON.parse(localStorage.getItem('zp_bookings')||'[]')
 };
 
-// Handle Android hardware Back button for modals
 function openModal(id){
   $(id).classList.add('open');
   if(!history.state||history.state.modal!==id){
@@ -267,7 +265,6 @@ window.addEventListener('popstate',()=>{
 });
 history.replaceState({base:true},'');
 
-// Web Audio mechanical clock tick
 let audioCtx=null;
 function playTick(){
   try{
@@ -282,12 +279,11 @@ function playTick(){
   }catch(e){}
 }
 
-// Infinite cyclic drum picker (3 repeated cycles, seamlessly recentered)
 let selH=9,selM=0,lastIdxH=-1,lastIdxM=-1,recenteringH=false,recenteringM=false;
 const HOURS=Array.from({length:24},(_,i)=>i);
 const MINS=Array.from({length:12},(_,i)=>i*5);
 
-function buildCyclicWheel(el,values,onPick){
+function buildCyclicWheel(el,values){
   el.innerHTML='';
   const total=values.length;
   for(let rep=0;rep<3;rep++){
@@ -494,7 +490,6 @@ function toggleSt(id,target){
   b.status=b.status===target?'Записан':target;pushCloud('save',b);
 }
 
-// Custom delete dialog (works reliably inside Android WebView where window.confirm is blocked)
 let pendingDelId=null;
 function askDelBk(b){
   pendingDelId=b.id;
@@ -577,7 +572,6 @@ $('bSet').onclick=()=>{
   tmpSrv=JSON.parse(JSON.stringify(st.cfg.services));renderSrv();openModal('setMod');
 };
 
-// Custom PIN input (replaces window.prompt which is blocked in Android WebView)
 $('btnAdmin').onclick=()=>{
   if($('adminArea').style.display==='block')return;
   $('pinPrompt').style.display=$('pinPrompt').style.display==='none'?'block':'none';
@@ -622,10 +616,7 @@ $('bTheme').onclick=()=>{st.theme=st.theme==='light'?'dark':'light';localStorage
 $('bCopy').onclick=()=>{
   const arr=st.list.filter(b=>b.date===st.date&&b.status!=='Не пришёл').sort((a,b)=>toMin(a.time)-toMin(b.time));
   const h=`📅 ${st.cfg.company} (${st.date.split('-').reverse().join('.')})`;
-  const txt=arr.length?h+'
-'+arr.map(b=>`${b.time}–${fromMin(toMin(b.time)+(+b.duration||60))} ${b.name} (${b.service}, ${b.price} ₽) ${b.phone||''}`).join('
-'):h+'
-Записей нет';
+  const txt=arr.length?h+'\n'+arr.map(b=>`${b.time}–${fromMin(toMin(b.time)+(+b.duration||60))} ${b.name} (${b.service}, ${b.price} ₽) ${b.phone||''}`).join('\n'):h+'\nЗаписей нет';
   navigator.clipboard?.writeText(txt);toast('Скопировано для мастера');
 };
 
