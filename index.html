@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ЗаписьPro — Облачный журнал</title>
+    <style>
+        :root {
+            --bg: #eef2f9;
+            --bg-grad: radial-gradient(circle at 10% 0%, #e0e7ff 0%, #eef2f9 45%, #f8fafc 100%);
+            --surface: rgba(255, 255, 255, 0.92);
+            --surface-solid: #ffffff;
+            --surface-2: #f1f5f9;
+            --text: #0f172a;
+            --text-sub: #64748b;
+            --border: rgba(203, 213, 225, 0.7);
+            --primary: #4f46e5;
+            --primary-2: #2563eb;
+            --primary-glow: rgba(79, 70, 229, 0.28);
+            --free-bg: linear-gradient(135deg, rgba(236, 253, 245, 0.9), rgba(209, 250, 229, 0.45));
+            --free-border: #86efac;
+            --free-text: #15803d;
+            --green: #10b981;
+            --red: #ef4444;
+            --orange: #f59e0b;
+            --shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.07);
+        }
+        [data-theme="dark"] {
+            --bg: #070b14;
+            --bg-grad: radial-gradient(circle at 15% 0%, #17203d 0%, #070b14 55%);
+            --surface: rgba(17, 24, 39, 0.88);
+            --surface-solid: #111827;
+            --surface-2: #1e293b;
+            --text: #f8fafc;
+            --text-sub: #94a3b8;
+            --border: rgba(51, 65, 85, 0.65);
+            --primary: #6366f1;
+            --primary-2: #3b82f6;
+            --primary-glow: rgba(99, 102, 241, 0.35);
+            --free-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 78, 59, 0.15));
+            --free-border: rgba(52, 211, 153, 0.3);
+            --free-text: #34d399;
+            --shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: var(--bg);
+            background-image: var(--bg-grad);
+            background-attachment: fixed;
+            color: var(--text);
+            padding-bottom: 70px;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+        header {
+            background: var(--surface);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        .brand { display: flex; align-items: center; gap: 13px; }
+        .logo-badge {
+            width: 42px; height: 42px; border-radius: 13px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff; font-weight: 900; font-size: 20px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 6px 16px var(--primary-glow);
+        }
+        .logo-text { font-size: 21px; font-weight: 900; letter-spacing: -0.5px; }
+        .logo-text span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .biz-row { display: flex; align-items: center; gap: 8px; margin-top: 1px; }
+        .biz-name { font-size: 12.5px; color: var(--text-sub); font-weight: 600; }
+        .sync-badge {
+            font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 700;
+            background: rgba(16, 185, 129, 0.14); color: #10b981;
+            display: inline-flex; align-items: center; gap: 4px;
+        }
+        .sync-badge.syncing { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .sync-badge.offline { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .hdr-btns { display: flex; gap: 8px; }
+
+        button {
+            cursor: pointer; border: none; border-radius: 12px;
+            padding: 10px 15px; font-weight: 600; font-size: 14px;
+            transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        button:hover { transform: translateY(-1px); }
+        button:active { transform: scale(0.96); }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff; box-shadow: 0 6px 18px var(--primary-glow);
+        }
+        .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+        .btn-soft:hover { border-color: var(--primary); }
+        .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+        .btn-orange { background: #f59e0b; color: #fff; }
+        .btn-red { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+        .btn-red-solid { background: #ef4444; color: #fff; }
+
+        .wrap {
+            max-width: 1120px; margin: 26px auto; padding: 0 18px;
+            display: grid; grid-template-columns: 330px 1fr; gap: 26px;
+        }
+        @media (max-width: 800px) { .wrap { grid-template-columns: 1fr; margin: 14px auto; gap: 16px; } }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            padding: 22px; border-radius: 22px;
+            border: 1px solid var(--border); box-shadow: var(--shadow);
+            height: fit-content;
+        }
+
+        .hero-stat {
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff; padding: 18px; border-radius: 16px;
+            margin-top: 16px; box-shadow: 0 10px 24px var(--primary-glow);
+            position: relative; overflow: hidden;
+        }
+        .hero-stat::after {
+            content: ''; position: absolute; right: -20px; top: -20px;
+            width: 90px; height: 90px; border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+        }
+        .hero-label { font-size: 12px; opacity: 0.85; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        .hero-val { font-size: 28px; font-weight: 900; margin: 4px 0 8px; letter-spacing: -0.5px; }
+        .progress-bg { background: rgba(255,255,255,0.22); height: 6px; border-radius: 10px; overflow: hidden; }
+        .progress-fill { background: #4ade80; height: 100%; width: 0%; transition: width 0.4s ease; border-radius: 10px; }
+        .hero-sub { font-size: 12px; opacity: 0.9; margin-top: 8px; display: flex; justify-content: space-between; }
+
+        .date-nav { display: flex; gap: 6px; margin-bottom: 10px; }
+        .date-nav button { flex: 1; padding: 9px 6px; font-size: 13px; }
+        
+        input, select {
+            width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+            border-radius: 12px; font-size: 15px; margin-top: 5px;
+            background: var(--surface-2); color: var(--text); outline: none; transition: 0.15s;
+        }
+        input:focus, select:focus { border-color: var(--primary); background: var(--surface-solid); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+        .day-title { font-size: 22px; font-weight: 900; letter-spacing: -0.4px; }
+        .search-box { max-width: 250px; margin-top: 0; padding: 9px 14px; font-size: 14px; border-radius: 20px; }
+        @media (max-width: 600px) { .search-box { max-width: 100%; } }
+
+        .slot {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 18px; border-radius: 16px; margin-bottom: 11px;
+            border: 1.5px solid var(--border); background: var(--surface);
+            box-shadow: var(--shadow); transition: all 0.18s ease;
+        }
+        .slot.free { background: var(--free-bg); border-color: var(--free-border); cursor: pointer; box-shadow: none; }
+        .slot.free:hover { transform: translateY(-2px); border-color: var(--green); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.12); }
+        .slot.busy { border-left: 5px solid var(--primary); }
+        .slot.paid { border-left: 5px solid var(--green); }
+        .slot.noshow { border-left: 5px solid var(--red); opacity: 0.72; }
+
+        .time-pill {
+            background: var(--surface-2); padding: 7px 11px; border-radius: 10px;
+            font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+            border: 1px solid var(--border); min-width: 72px; text-align: center;
+        }
+        .slot.free .time-pill { background: rgba(255,255,255,0.65); color: #065f46; border-color: var(--free-border); }
+        [data-theme="dark"] .slot.free .time-pill { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: #3730a3; font-weight: 800; font-size: 16px;
+            display: flex; align-items: center; justify-content: center;
+            margin-left: 12px; flex-shrink: 0;
+        }
+        [data-theme="dark"] .avatar { background: linear-gradient(135deg, #312e81, #1e1b4b); color: #a5b4fc; }
+
+        .info { flex: 1; padding: 0 14px; min-width: 0; }
+        .c-name { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .c-sub { font-size: 13px; color: var(--text-sub); margin-top: 3px; }
+        
+        .pill { font-size: 11px; padding: 2px 9px; border-radius: 20px; font-weight: 700; }
+        .pill-green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .pill-red { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .pill-blue { background: rgba(79, 70, 229, 0.12); color: var(--primary); }
+        .pill-bot { background: linear-gradient(135deg, rgba(139, 92, 246, 0.18), rgba(59, 130, 246, 0.18)); color: #7c3aed; }
+        [data-theme="dark"] .pill-bot { color: #c4b5fd; }
+
+        .actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .actions button { padding: 8px 10px; font-size: 13px; border-radius: 10px; }
+
+        .modal-bg {
+            position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(6px); display: none; align-items: center;
+            justify-content: center; padding: 16px; z-index: 50;
+            animation: fadeIn 0.16s ease;
+        }
+        .modal-bg.open { display: flex; }
+        .modal {
+            background: var(--surface-solid); width: 100%; max-width: 460px;
+            padding: 24px; border-radius: 24px; border: 1px solid var(--border);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 12px; }
+        .chip {
+            background: var(--surface-2); border: 1px solid var(--border);
+            color: var(--text); padding: 7px 13px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.15s;
+        }
+        .chip:hover { border-color: var(--primary); color: var(--primary); background: rgba(79, 70, 229, 0.06); }
+        .srv-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--surface-2); border-radius: 12px; margin-bottom: 6px; }
+
+        .toast {
+            position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(90px);
+            background: #0f172a; color: #fff; padding: 13px 22px; border-radius: 14px;
+            font-size: 14px; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            display: flex; align-items: center; gap: 9px; z-index: 100;
+            opacity: 0; transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <div class="logo-badge">З</div>
+        <div>
+            <div class="logo-text">Запись<span>Pro</span></div>
+            <div class="biz-row">
+                <span class="biz-name" id="lblBiz">Моя мастерская</span>
+                <span class="sync-badge" id="syncStatus">● Облако</span>
+            </div>
+        </div>
+    </div>
+    <div class="hdr-btns">
+        <button class="btn-soft" onclick="syncFromCloud(true)" title="Обновить из облака">🔄</button>
+        <button class="btn-soft" onclick="toggleTheme()" id="btnTheme" title="Сменить тему">🌙</button>
+        <button class="btn-soft" onclick="openSettings()">⚙️ Настройки</button>
+    </div>
+</header>
+
+<div class="wrap">
+    <div class="card">
+        <div class="date-nav">
+            <button class="btn-soft" onclick="moveDay(-1)">← Вчера</button>
+            <button class="btn-soft" onclick="goToday()">Сегодня</button>
+            <button class="btn-soft" onclick="moveDay(1)">Завтра →</button>
+        </div>
+        <input type="date" id="inpDate" onchange="changeDate()">
+
+        <div class="hero-stat">
+            <div class="hero-label">Касса за смену</div>
+            <div class="hero-val" id="stMoney">0 ₽</div>
+            <div class="progress-bg"><div class="progress-fill" id="stBar"></div></div>
+            <div class="hero-sub">
+                <span id="stPlan">План дня: 0 ₽</span>
+                <span id="stCount">Клиентов: 0</span>
+            </div>
+        </div>
+
+        <button class="btn-primary" style="width:100%; margin-top:16px;" onclick="copyText()">📋 Отправить мастеру</button>
+    </div>
+
+    <div>
+        <div class="top-bar">
+            <div class="day-title" id="lblDate">Расписание</div>
+            <input type="text" class="search-box" id="inpSearch" placeholder="🔍 Поиск имени или телефона..." oninput="draw()">
+        </div>
+        <div id="listSlots"></div>
+    </div>
+</div>
+
+<!-- Окно записи -->
+<div class="modal-bg" id="modBook">
+    <div class="modal">
+        <h3 id="modTitle" style="margin-bottom:14px; font-size:19px;">Новая запись</h3>
+        <input type="hidden" id="hidTime">
+        <label style="font-size:13px; font-weight:600; color:var(--text-sub);">Имя клиента *</label>
+        <input type="text" id="inName" placeholder="Например: Алексей">
+        <div style="height:10px;"></div>
+        <label style="font-size:13px; font-weight:600; color:var(--text-sub);">Телефон</label>
+        <input type="tel" id="inPhone" placeholder="+7 (900) 000-00-00" oninput="livePhoneMask(this)">
+        <div style="height:10px;"></div>
+        <label style="font-size:13px; font-weight:600; color:var(--text-sub);">Быстрый выбор услуги:</label>
+        <div class="chips" id="boxChips"></div>
+        <input type="text" id="inSrv" placeholder="Или напишите услугу вручную">
+        <div style="height:10px;"></div>
+        <label style="font-size:13px; font-weight:600; color:var(--text-sub);">Стоимость (₽)</label>
+        <input type="number" id="inPrice" placeholder="1000">
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn-soft" style="flex:1" onclick="closeMod('modBook')">Отмена</button>
+            <button class="btn-primary" style="flex:1" onclick="saveBook()">Сохранить запись</button>
+        </div>
+    </div>
+</div>
+
+<!-- Окно настроек -->
+<div class="modal-bg" id="modSet">
+    <div class="modal">
+        <h3 style="margin-bottom:14px; font-size:19px;">Настройки бизнеса</h3>
+        <label style="font-size:13px; font-weight:600; color:var(--text-sub);">Название компании / точки</label>
+        <input type="text" id="setBiz">
+        <div style="height:10px;"></div>
+        <div style="display:flex; gap:8px;">
+            <div style="flex:1"><label style="font-size:12px; font-weight:600; color:var(--text-sub);">Начало (ч)</label><input type="number" id="setStart" min="0" max="23"></div>
+            <div style="flex:1"><label style="font-size:12px; font-weight:600; color:var(--text-sub);">Конец (ч)</label><input type="number" id="setEnd" min="1" max="23"></div>
+            <div style="flex:1.2">
+                <label style="font-size:12px; font-weight:600; color:var(--text-sub);">Шаг сетки</label>
+                <select id="setStep">
+                    <option value="15">15 мин</option>
+                    <option value="30">30 мин</option>
+                    <option value="60">1 час</option>
+                    <option value="120">2 часа</option>
+                </select>
+            </div>
+        </div>
+        <div style="height:12px;"></div>
+        <label style="font-size:13px; font-weight:600; color:var(--text-sub);">Услуги и цены:</label>
+        <div id="setSrvList" style="margin: 8px 0; max-height: 140px; overflow-y: auto;"></div>
+        <div style="display:flex; gap:6px;">
+            <input type="text" id="newSrvName" placeholder="Новая услуга" style="flex:2">
+            <input type="number" id="newSrvPrice" placeholder="Цена" style="flex:1">
+            <button class="btn-green" onclick="addSrv()" title="Добавить услугу">+</button>
+        </div>
+        <div style="height:14px;"></div>
+        <label style="font-size:13px; font-weight:600; color:var(--text-sub);">Ссылка облачной базы (Google Apps Script):</label>
+        <input type="text" id="setApiUrl" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;">
+
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn-soft" style="flex:1" onclick="closeMod('modSet')">Закрыть</button>
+            <button class="btn-primary" style="flex:1" onclick="saveSet()">Применить</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toastBox"><span style="color:#4ade80;">✓</span> <span id="toastMsg">Готово</span></div>
+
+<script>
+    var DEFAULT_API = "https://script.google.com/macros/s/AKfycbyK9DQhxIkYUbXHqdhU_ZsQxFTXT3DytKqiqt9hBHKRwgEG71NcqBW4SDGX6Os92Cc7/exec";
+
+    var cfg = JSON.parse(localStorage.getItem('zp_cfg')) || {
+        biz: "Моя точка",
+        start: 9,
+        end: 20,
+        step: 60,
+        apiUrl: DEFAULT_API,
+        srvs: [
+            {n: "Базовая услуга", p: 1000},
+            {n: "Комплекс", p: 2500}
+        ]
+    };
+    if (!cfg.step) cfg.step = 60;
+    if (!cfg.apiUrl) cfg.apiUrl = DEFAULT_API;
+    if (!Array.isArray(cfg.srvs)) cfg.srvs = [];
+
+    var db = JSON.parse(localStorage.getItem('zp_db')) || {};
+    var curDate = new Date().toLocaleDateString('en-CA');
+    var confirmDelSlot = null;
+    var isSyncing = false;
+    var lastWriteAt = 0;
+
+    function statusToRu(st) {
+        if (st === 'paid' || st === 'Оплачено') return 'Оплачено';
+        if (st === 'noshow' || st === 'Не пришёл') return 'Не пришёл';
+        return 'Записан';
+    }
+
+    function statusFromRu(st) {
+        if (st === 'Оплачено' || st === 'paid') return 'paid';
+        if (st === 'Не пришёл' || st === 'noshow') return 'noshow';
+        return 'booked';
+    }
+
+    function sourceToRu(src) {
+        if (src === 'bot' || src === 'ИИ-робот') return 'ИИ-робот';
+        return 'Вручную';
+    }
+
+    function sourceFromRu(src) {
+        if (src === 'ИИ-робот' || src === 'bot') return 'bot';
+        return 'manual';
+    }
+
+    function setSyncUI(state, text) {
+        var el = document.getElementById('syncStatus');
+        el.className = 'sync-badge ' + state;
+        el.textContent = text;
+    }
+
+    function notify(text) {
+        var box = document.getElementById('toastBox');
+        document.getElementById('toastMsg').textContent = text;
+        box.classList.add('show');
+        clearTimeout(window._tTimer);
+        window._tTimer = setTimeout(function() { box.classList.remove('show'); }, 2600);
+    }
+
+    function toggleTheme() {
+        var isDark = document.body.getAttribute('data-theme') === 'dark';
+        var next = isDark ? 'light' : 'dark';
+        document.body.setAttribute('data-theme', next);
+        localStorage.setItem('zp_theme', next);
+        document.getElementById('btnTheme').textContent = next === 'dark' ? '☀️' : '🌙';
+    }
+
+    function formatPhone(raw) {
+        if (!raw) return '';
+        var d = String(raw).replace(/\D/g, '');
+        if (d.length === 11 && (d[0] === '8' || d[0] === '7')) d = '7' + d.slice(1);
+        else if (d.length === 10) d = '7' + d;
+        if (d.length === 11 && d[0] === '7') {
+            return '+7 (' + d.slice(1, 4) + ') ' + d.slice(4, 7) + '-' + d.slice(7, 9) + '-' + d.slice(9, 11);
+        }
+        return raw.trim();
+    }
+
+    function livePhoneMask(inp) {
+        var d = inp.value.replace(/\D/g, '');
+        if (!d) { inp.value = ''; return; }
+        if (d[0] === '8' || d[0] === '7') d = '7' + d.slice(1);
+        else d = '7' + d;
+        var res = '+7';
+        if (d.length > 1) res += ' (' + d.slice(1, 4);
+        if (d.length >= 4) res += ') ' + d.slice(4, 7);
+        if (d.length >= 7) res += '-' + d.slice(7, 9);
+        if (d.length >= 9) res += '-' + d.slice(9, 11);
+        inp.value = res;
+    }
+
+    function normalizeDateKey(raw) {
+        var s = String(raw || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        var dt = new Date(s);
+        if (!isNaN(dt.getTime())) {
+            return dt.toLocaleDateString('en-CA');
+        }
+        return s;
+    }
+
+    function normalizeTimeKey(raw) {
+        var s = String(raw || '').trim();
+        var m = s.match(/(\d{1,2}):(\d{2})/);
+        if (m) {
+            return (m[1].length === 1 ? '0' + m[1] : m[1]) + ':' + m[2];
+        }
+        return s;
+    }
+
+    function normalizeCloudDb(rawDb) {
+        var clean = {};
+        if (!rawDb) return clean;
+        Object.keys(rawDb).forEach(function(dk) {
+            var nd = normalizeDateKey(dk);
+            if (!clean[nd]) clean[nd] = {};
+            var dayObj = rawDb[dk] || {};
+            Object.keys(dayObj).forEach(function(tk) {
+                var nt = normalizeTimeKey(tk);
+                var item = dayObj[tk];
+                clean[nd][nt] = {
+                    name: item.name || '',
+                    phone: item.phone || '',
+                    srv: item.srv || '',
+                    price: Number(item.price || 0),
+                    status: statusFromRu(item.status),
+                    source: sourceFromRu(item.source)
+                };
+            });
+        });
+        return clean;
+    }
+
+    function jsonpCall(url, callback) {
+        var cbName = 'zp_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        var script = document.createElement('script');
+        var done = false;
+
+        var timer = setTimeout(function() {
+            if (done) return;
+            done = true;
+            cleanup();
+            callback(null);
+        }, 10000);
+
+        function cleanup() {
+            clearTimeout(timer);
+            delete window[cbName];
+            if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(data) {
+            if (done) return;
+            done = true;
+            cleanup();
+            callback(data);
+        };
+
+        script.onerror = function() {
+            if (done) return;
+            done = true;
+            cleanup();
+            callback(null);
+        };
+
+        var sep = url.indexOf('?') === -1 ? '?' : '&';
+        script.src = url + sep + 'callback=' + cbName + '&_=' + Date.now();
+        document.body.appendChild(script);
+    }
+
+    function syncFromCloud(showMsg) {
+        if (!cfg.apiUrl || isSyncing) return;
+        if (!showMsg && (Date.now() - lastWriteAt < 8000)) return;
+        isSyncing = true;
+        setSyncUI('syncing', '↻ Синхронизация...');
+        jsonpCall(cfg.apiUrl + '?action=get', function(res) {
+            isSyncing = false;
+            if (res && res.ok && res.db) {
+                db = normalizeCloudDb(res.db);
+                localStorage.setItem('zp_db', JSON.stringify(db));
+                draw();
+                setSyncUI('', '● Облако');
+                if (showMsg) notify('Данные обновлены из Google Таблицы');
+            } else {
+                setSyncUI('offline', '● Офлайн');
+                if (showMsg) notify('Нет ответа от скрипта Google');
+            }
+        });
+    }
+
+    function pushToCloud(params) {
+        if (!cfg.apiUrl) return;
+        lastWriteAt = Date.now();
+        setSyncUI('syncing', '↻ Сохранение...');
+        var qs = Object.keys(params).map(function(k) {
+            return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+        }).join('&');
+        jsonpCall(cfg.apiUrl + '?' + qs, function(res) {
+            if (res && res.ok) {
+                setSyncUI('', '● Облако');
+            } else {
+                setSyncUI('offline', '● Ошибка записи');
+                notify('Не удалось записать в Google Таблицу');
+            }
+        });
+    }
+
+    function init() {
+        var savedTheme = localStorage.getItem('zp_theme');
+        if (savedTheme === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            document.getElementById('btnTheme').textContent = '☀️';
+        }
+        document.getElementById('inpDate').value = curDate;
+        draw();
+        syncFromCloud(false);
+        setInterval(function() {
+            if (!document.querySelector('.modal-bg.open') && !confirmDelSlot) {
+                syncFromCloud(false);
+            }
+        }, 12000);
+    }
+
+    function draw() {
+        document.getElementById('lblBiz').textContent = cfg.biz;
+        var p = curDate.split('-');
+        var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        var days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+        document.getElementById('lblDate').textContent = days[dt.getDay()] + ', ' + p[2] + '.' + p[1] + '.' + p[0];
+
+        var query = (document.getElementById('inpSearch').value || '').toLowerCase().trim();
+        var box = document.getElementById('listSlots');
+        box.innerHTML = '';
+        var day = db[curDate] || {};
+        var cnt = 0, paidSum = 0, planSum = 0;
+
+        var startMin = Number(cfg.start) * 60;
+        var endMin = Number(cfg.end) * 60;
+        var stepMin = Number(cfg.step) || 60;
+
+        for (var m = startMin; m <= endMin; m += stepMin) {
+            var hh = Math.floor(m / 60);
+            var mm = m % 60;
+            var t = (hh < 10 ? '0' + hh : '' + hh) + ':' + (mm < 10 ? '0' + mm : '' + mm);
+            var rec = day[t];
+
+            if (rec && rec.status !== 'noshow') {
+                cnt++;
+                var pr = Number(rec.price || 0);
+                planSum += pr;
+                if (rec.status === 'paid') paidSum += pr;
+            }
+
+            if (query) {
+                if (!rec) continue;
+                var hay = (rec.name + ' ' + rec.phone + ' ' + rec.srv).toLowerCase();
+                if (hay.indexOf(query) === -1) continue;
+            }
+
+            var div = document.createElement('div');
+
+            if (!rec) {
+                div.className = 'slot free';
+                div.setAttribute('onclick', 'openBook("' + t + '")');
+                div.innerHTML = '<div class="time-pill">' + t + '</div><div class="info" style="color:var(--free-text); font-weight:700;">+ Свободное окно</div>';
+            } else {
+                var cls = 'slot busy';
+                var badge = '<span class="pill pill-blue">Записан</span>';
+                if (rec.status === 'paid') {
+                    cls += ' paid';
+                    badge = '<span class="pill pill-green">✓ Оплачено</span>';
+                } else if (rec.status === 'noshow') {
+                    cls += ' noshow';
+                    badge = '<span class="pill pill-red">Не пришёл</span>';
+                }
+                var botBadge = (rec.source === 'bot') ? '<span class="pill pill-bot">🤖 ИИ-звонок</span>' : '';
+
+                div.className = cls;
+                var letter = (rec.name || '?').trim().charAt(0).toUpperCase();
+                var nicePhone = formatPhone(rec.phone);
+                var phoneHtml = nicePhone ? ' • <a href="tel:' + nicePhone.replace(/\D/g,'') + '" style="color:var(--primary); text-decoration:none; font-weight:700;">' + nicePhone + '</a>' : '';
+                var delBtnClass = (confirmDelSlot === t) ? 'btn-red-solid' : 'btn-red';
+                var delBtnText = (confirmDelSlot === t) ? 'Удалить?' : '✕';
+
+                div.innerHTML = '<div class="time-pill">' + t + '</div>' +
+                    '<div class="avatar">' + letter + '</div>' +
+                    '<div class="info">' +
+                        '<div class="c-name"><span>' + rec.name + '</span>' + badge + botBadge + '</div>' +
+                        '<div class="c-sub">' + (rec.srv || 'Услуга') + ' • <b>' + rec.price + ' ₽</b>' + phoneHtml + '</div>' +
+                    '</div>' +
+                    '<div class="actions">' +
+                        '<button class="' + (rec.status === 'paid' ? 'btn-green' : 'btn-soft') + '" onclick="setStatus(\'' + t + '\', \'paid\')" title="Оплачено">₽</button>' +
+                        '<button class="' + (rec.status === 'noshow' ? 'btn-orange' : 'btn-soft') + '" onclick="setStatus(\'' + t + '\', \'noshow\')" title="Не пришёл">🚫</button>' +
+                        '<button class="btn-soft" onclick="openBook(\'' + t + '\')" title="Изменить">✏️</button>' +
+                        '<button class="' + delBtnClass + '" onclick="askDel(\'' + t + '\')" title="Освободить">' + delBtnText + '</button>' +
+                    '</div>';
+            }
+            box.appendChild(div);
+        }
+
+        document.getElementById('stMoney').textContent = paidSum.toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('stPlan').textContent = 'План: ' + planSum.toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('stCount').textContent = 'Клиентов: ' + cnt;
+        var pct = planSum > 0 ? Math.min(100, Math.round((paidSum / planSum) * 100)) : 0;
+        document.getElementById('stBar').style.width = pct + '%';
+    }
+
+    function openBook(t) {
+        confirmDelSlot = null;
+        document.getElementById('hidTime').value = t;
+        document.getElementById('modTitle').textContent = "Запись на " + t;
+        var r = (db[curDate] || {})[t] || {name:'', phone:'', srv:'', price:''};
+        document.getElementById('inName').value = r.name;
+        document.getElementById('inPhone').value = formatPhone(r.phone);
+        document.getElementById('inSrv').value = r.srv;
+        document.getElementById('inPrice').value = r.price;
+
+        var chips = document.getElementById('boxChips');
+        chips.innerHTML = '';
+        for (var i = 0; i < cfg.srvs.length; i++) {
+            (function(s) {
+                var c = document.createElement('div');
+                c.className = 'chip';
+                c.textContent = s.n + ' • ' + s.p + ' ₽';
+                c.onclick = function() {
+                    document.getElementById('inSrv').value = s.n;
+                    document.getElementById('inPrice').value = s.p;
+                };
+                chips.appendChild(c);
+            })(cfg.srvs[i]);
+        }
+        document.getElementById('modBook').classList.add('open');
+        setTimeout(function() { document.getElementById('inName').focus(); }, 100);
+    }
+
+    function saveBook() {
+        var t = document.getElementById('hidTime').value;
+        var name = document.getElementById('inName').value.trim();
+        if (!name) {
+            document.getElementById('inName').focus();
+            notify('Укажите имя клиента');
+            return;
+        }
+        if (!db[curDate]) db[curDate] = {};
+        var old = db[curDate][t];
+        var item = {
+            name: name,
+            phone: formatPhone(document.getElementById('inPhone').value),
+            srv: document.getElementById('inSrv').value.trim(),
+            price: document.getElementById('inPrice').value || 0,
+            status: old ? old.status : 'booked',
+            source: old ? (old.source || 'manual') : 'manual'
+        };
+        db[curDate][t] = item;
+        localStorage.setItem('zp_db', JSON.stringify(db));
+        closeMod('modBook');
+        draw();
+        notify('Запись на ' + t + ' сохранена');
+
+        pushToCloud({
+            action: 'save',
+            date: curDate,
+            time: t,
+            name: item.name,
+            phone: item.phone,
+            srv: item.srv,
+            price: item.price,
+            status: statusToRu(item.status),
+            source: sourceToRu(item.source)
+        });
+    }
+
+    function setStatus(t, st) {
+        confirmDelSlot = null;
+        var rec = db[curDate][t];
+        rec.status = (rec.status === st) ? 'booked' : st;
+        localStorage.setItem('zp_db', JSON.stringify(db));
+        draw();
+        if (rec.status === 'paid') notify('Оплата ' + rec.price + ' ₽ добавлена в кассу');
+        if (rec.status === 'noshow') notify('Отмечена неявка клиента');
+
+        pushToCloud({
+            action: 'save',
+            date: curDate,
+            time: t,
+            name: rec.name,
+            phone: rec.phone,
+            srv: rec.srv,
+            price: rec.price,
+            status: statusToRu(rec.status),
+            source: sourceToRu(rec.source || 'manual')
+        });
+    }
+
+    function askDel(t) {
+        if (confirmDelSlot === t) {
+            delete db[curDate][t];
+            confirmDelSlot = null;
+            localStorage.setItem('zp_db', JSON.stringify(db));
+            draw();
+            notify('Слот ' + t + ' освобождён');
+            pushToCloud({ action: 'delete', date: curDate, time: t });
+        } else {
+            confirmDelSlot = t;
+            draw();
+            setTimeout(function() {
+                if (confirmDelSlot === t) { confirmDelSlot = null; draw(); }
+            }, 3000);
+        }
+    }
+
+    function changeDate() { confirmDelSlot = null; curDate = document.getElementById('inpDate').value; draw(); }
+    function goToday() { confirmDelSlot = null; curDate = new Date().toLocaleDateString('en-CA'); document.getElementById('inpDate').value = curDate; draw(); }
+    function moveDay(d) {
+        confirmDelSlot = null;
+        var p = curDate.split('-');
+        var dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + d);
+        curDate = dt.toLocaleDateString('en-CA');
+        document.getElementById('inpDate').value = curDate;
+        draw();
+    }
+
+    function openSettings() {
+        document.getElementById('setBiz').value = cfg.biz;
+        document.getElementById('setStart').value = cfg.start;
+        document.getElementById('setEnd').value = cfg.end;
+        document.getElementById('setStep').value = cfg.step;
+        document.getElementById('setApiUrl').value = cfg.apiUrl || '';
+        drawSrvList();
+        document.getElementById('modSet').classList.add('open');
+    }
+
+    function drawSrvList() {
+        var l = document.getElementById('setSrvList');
+        l.innerHTML = '';
+        for (var i = 0; i < cfg.srvs.length; i++) {
+            var s = cfg.srvs[i];
+            l.innerHTML += '<div class="srv-row"><span>' + s.n + ' — <b>' + s.p + ' ₽</b></span><button class="btn-red" style="padding:4px 9px;" onclick="delSrv(' + i + ')">✕</button></div>';
+        }
+    }
+
+    function addSrv() {
+        var n = document.getElementById('newSrvName').value.trim();
+        var p = document.getElementById('newSrvPrice').value || 0;
+        if (!n) {
+            notify('Введите название услуги');
+            return;
+        }
+        cfg.srvs.push({n: n, p: p});
+        localStorage.setItem('zp_cfg', JSON.stringify(cfg));
+        document.getElementById('newSrvName').value = '';
+        document.getElementById('newSrvPrice').value = '';
+        drawSrvList();
+        notify('Услуга «' + n + '» добавлена');
+    }
+
+    function delSrv(i) {
+        cfg.srvs.splice(i, 1);
+        localStorage.setItem('zp_cfg', JSON.stringify(cfg));
+        drawSrvList();
+    }
+
+    function saveSet() {
+        var pendingName = document.getElementById('newSrvName').value.trim();
+        var pendingPrice = document.getElementById('newSrvPrice').value || 0;
+        if (pendingName) {
+            cfg.srvs.push({n: pendingName, p: pendingPrice});
+            document.getElementById('newSrvName').value = '';
+            document.getElementById('newSrvPrice').value = '';
+        }
+        cfg.biz = document.getElementById('setBiz').value.trim() || "Моя точка";
+        cfg.start = Number(document.getElementById('setStart').value);
+        cfg.end = Number(document.getElementById('setEnd').value);
+        cfg.step = Number(document.getElementById('setStep').value);
+        cfg.apiUrl = document.getElementById('setApiUrl').value.trim();
+        localStorage.setItem('zp_cfg', JSON.stringify(cfg));
+        closeMod('modSet');
+        draw();
+        syncFromCloud(true);
+    }
+
+    function copyText() {
+        var day = db[curDate] || {};
+        var p = curDate.split('-');
+        var niceDate = p[2] + '.' + p[1] + '.' + p[0];
+        var txt = '📅 Расписание (' + cfg.biz + ') на ' + niceDate + ':\n\n';
+        var keys = Object.keys(day).sort();
+        var count = 0;
+        for (var i = 0; i < keys.length; i++) {
+            var t = keys[i];
+            if (day[t].status === 'noshow') continue;
+            count++;
+            var phoneStr = formatPhone(day[t].phone);
+            txt += '⏰ ' + t + ' — ' + day[t].name + ' (' + (day[t].srv || 'услуга') + ')' + (phoneStr ? ' • ' + phoneStr : '') + '\n';
+        }
+        if (count === 0) txt += 'Записей на этот день пока нет.';
+        navigator.clipboard.writeText(txt);
+        notify('Расписание скопировано для отправки');
+    }
+
+    function closeMod(id) { document.getElementById(id).classList.remove('open'); }
+    init();
+</script>
+</body>
+</html>
