@@ -7,12 +7,14 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
+    private long lastBackPressTime = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,11 +53,28 @@ public class MainActivity extends AppCompatActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (webView.canGoBack()) {
-                    webView.goBack();
-                } else {
-                    finish();
-                }
+                webView.evaluateJavascript(
+                    "(function(){" +
+                    "  var open = document.querySelectorAll('.mbg.open');" +
+                    "  if(open.length > 0){" +
+                    "    open.forEach(function(el){ el.classList.remove('open'); });" +
+                    "    return 'closed';" +
+                    "  }" +
+                    "  return 'none';" +
+                    "})();",
+                    result -> {
+                        if (""closed"".equals(result)) {
+                            return;
+                        }
+                        long now = System.currentTimeMillis();
+                        if (now - lastBackPressTime < 2000) {
+                            finish();
+                        } else {
+                            lastBackPressTime = now;
+                            Toast.makeText(MainActivity.this, "Нажмите ещё раз, чтобы выйти", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                );
             }
         });
     }
