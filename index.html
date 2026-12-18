@@ -687,7 +687,7 @@ $('bkSav').onclick=()=>{
     phone:$('bkTel').value.trim(),service:$('bkSrv').value.trim()||'Услуга',
     price:+$('bkPrice').value||0,status:$('bkStat').value,source:ex?(ex.source||'Вручную'):'Вручную'
   };
-  st.date=recDate;(ex)Object.assign(ex,rec);else st.list.push(rec);
+st.date=recDate;if(ex)Object.assign(ex,rec);else st.list.push(rec);
   closeModal('bkMod');pushCloud('save',rec);toast('Запись сохранена');
 };
 
