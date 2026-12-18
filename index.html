@@ -340,29 +340,44 @@ function buildCyclicWheel(el,values){
 function initWheels(){
   const wh=$('wHour'),wm=$('wMin');
   buildCyclicWheel(wh,HOURS);buildCyclicWheel(wm,MINS);
-  [wh,wm].forEach(el=>{
-    let isDown=false,startY=0,startScroll=0,moved=false;
+    [wh,wm].forEach(el=>{
+    let isDown=false,lastY=0,vel=0,moved=false,raf=0;
+    const snap=()=>{
+      const target=Math.round(el.scrollTop/44)*44;
+      el.scrollTo({top:target,behavior:'smooth'});
+      setTimeout(()=>{if(!isDown)el.style.scrollSnapType='y mandatory';},200);
+    };
+    const glide=()=>{
+      if(isDown)return;
+      if(Math.abs(vel)>0.5){
+        el.scrollTop+=vel;
+        vel*=0.88;
+        raf=requestAnimationFrame(glide);
+      }else{snap();}
+    };
     el.addEventListener('mousedown',e=>{
-      isDown=true;moved=false;startY=e.pageY;startScroll=el.scrollTop;
+      cancelAnimationFrame(raf);
+      isDown=true;moved=false;lastY=e.pageY;vel=0;
       el.style.scrollSnapType='none';
       el.style.cursor='grabbing';
     });
     window.addEventListener('mouseup',()=>{
       if(!isDown)return;
-      isDown=false;
-      el.style.cursor='';
-      const target=Math.round(el.scrollTop/44)*44;
-      el.scrollTo({top:target,behavior:'smooth'});
-      setTimeout(()=>{if(!isDown)el.style.scrollSnapType='y mandatory';},220);
+      isDown=false;el.style.cursor='';
+      glide();
     });
     window.addEventListener('mousemove',e=>{
       if(!isDown)return;
-      const dy=e.pageY-startY;
-      if(Math.abs(dy)>3)moved=true;
-      if(moved){e.preventDefault();el.scrollTop=startScroll-dy*1.6;}
+      const dy=lastY-e.pageY;
+      lastY=e.pageY;
+      if(Math.abs(dy)>1)moved=true;
+      e.preventDefault();
+      vel=dy*0.85;
+      el.scrollTop+=vel;
     });
     el.addEventListener('click',e=>{if(moved){e.stopPropagation();moved=false;}},true);
   });
+
 
   wh.onscroll=()=>{
     if(recenteringH)return;
