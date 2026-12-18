@@ -753,7 +753,6 @@ $('bCopy').onclick=()=>{
   navigator.clipboard?.writeText(txt);toast('Скопировано для мастера');
 };
 
-initWheels();applyTheme();render();syncCloud();
   function renderClientsBase(){
   const q=($('cliSearch').value||'').trim().toLowerCase();
   const all=Object.values(st.clients||{});
@@ -795,6 +794,9 @@ initWheels();applyTheme();render();syncCloud();
 $('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
 $('cliSearch').oninput=renderClientsBase;
 $('cliClose').onclick=()=>closeModal('cliMod');
+
+initWheels();applyTheme();render();syncCloud();
+  
 
 </script>
 </body>
