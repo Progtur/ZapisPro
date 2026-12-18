@@ -773,9 +773,21 @@ $('bCopy').onclick=()=>{
 };
 
   function renderClientsBase(){
-  const q=($('cliSearch').value||'').trim().toLowerCase();
-  const all=Object.values(st.clients||{});
-  const filtered=all.filter(c=>`${c.name||''} ${c.phone||''} ${c.status||''} ${c.lastService||''}`.toLowerCase().includes(q));
+  const rawQ=($('cliSearch').value||'').trim().toLowerCase();
+  const qDigits=rawQ.replace(/\D/g,'').replace(/^8/,'7');
+  const rank={VIP:1,'Постоянный':2,'Новичок':3,'Риск':4};
+  const all=Object.values(st.clients||{}).sort((a,b)=>{
+    const ra=rank[a.status]||3,rb=rank[b.status]||3;
+    if(ra!==rb)return ra-rb;
+    if((+b.ltv||0)!==(+a.ltv||0))return (+b.ltv||0)-(+a.ltv||0);
+    return (+b.paid||0)-(+a.paid||0);
+  });
+  const filtered=all.filter(c=>{
+    if(!rawQ)return true;
+    const txt=`${c.name||''} ${c.phone||''} ${c.status||''} ${c.lastService||''}`.toLowerCase();
+    const pDigits=(c.phone||'').replace(/\D/g,'').replace(/^8/,'7');
+    return txt.includes(rawQ)||(qDigits.length>=3&&pDigits.includes(qDigits));
+  });
   $('cliTotal').textContent=all.length;
   const box=$('cliList');
   if(!filtered.length){
@@ -797,28 +809,31 @@ $('bCopy').onclick=()=>{
       </div>
       <div class="dos-foot">
         <span>Последняя услуга: <strong>${esc(c.lastService||'—')}</strong></span>
-                <button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="${esc(c.phone||'')}" data-name="${esc(c.name||'')}" data-srv="${esc(c.lastService||'')}">Записать</button>
+        <button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="${esc(c.phone||'')}" data-name="${esc(c.name||'')}" data-srv="${esc(c.lastService||'')}">Записать</button>
+      </div>
     </div>`;
   }).join('');
   box.querySelectorAll('[data-tel]').forEach(btn=>{
     btn.onclick=()=>{
       closeModal('cliMod');
       openBk('09:00',null);
-      if($('bkName')&&btn.dataset.name)$('bkName').value=btn.dataset.name;
-      if($('bkTel')){
-        $('bkTel').value=btn.dataset.tel;
-        $('bkTel').dispatchEvent(new Event('input',{bubbles:true}));
-      }
-      if($('bkSel')&&btn.dataset.srv){
-        const opt=[...$('bkSel').options].find(o=>o.text.includes(btn.dataset.srv)||o.value===btn.dataset.srv);
-        if(opt){
-          $('bkSel').value=opt.value;
-          $('bkSel').dispatchEvent(new Event('change',{bubbles:true}));
+      setTimeout(()=>{
+        if($('bkName')&&btn.dataset.name)$('bkName').value=btn.dataset.name;
+        if($('bkTel')){
+          $('bkTel').value=btn.dataset.tel;
+          $('bkTel').dispatchEvent(new Event('input',{bubbles:true}));
         }
-      }
+        if($('bkSel')&&btn.dataset.srv){
+          const opt=[...$('bkSel').options].find(o=>o.text.includes(btn.dataset.srv));
+          if(opt){
+            $('bkSel').value=opt.value;
+            $('bkSel').dispatchEvent(new Event('change',{bubbles:true}));
+          }
+        }
+      },30);
     };
   });
-    }
+}
 $('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
 $('cliSearch').oninput=renderClientsBase;
 $('cliClose').onclick=()=>closeModal('cliMod');
