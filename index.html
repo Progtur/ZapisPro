@@ -144,6 +144,10 @@ svg.ico{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap
 <div class="mbg" id="bkMod">
   <div class="mod">
     <div class="mtitle" id="bkTitle">Новая запись</div>
+        <div class="fld">
+      <label>Дата визита</label>
+      <input type="date" class="inp" id="bkDate">
+    </div>
     <input type="hidden" id="bkId">
     <div class="fld">
       <label>Время начала (крутите барабан в любую сторону)</label>
@@ -592,7 +596,7 @@ function render(){
       const card=document.createElement('div');card.className='bk '+sc;
       card.innerHTML=`
         <div class="bk-top">
-          <div class="bk-l"><span class="tbadge">${b.time} – ${eTime}</span><span class="bk-name">${esc(b.name||'Клиент')}</span>${cBadge}</div>
+          <div class="bk-l"<span class="bk-name">${esc(b.name||'Клиент')}</span>${cBadge}</div>
           <span class="tbadge">${it.showDate?b.date.split('-').reverse().join('.')+' · ':''}${b.time} – ${eTime}</span>
         </div>
         <div class="bk-mid">
@@ -649,6 +653,7 @@ document.querySelectorAll('#durChips .chip').forEach(c=>c.onclick=()=>{$('bkDur'
 function openBk(timeStr,bk){
   $('bkTitle').textContent=bk?'Редактировать запись':'Новая запись';
   $('bkId').value=bk?bk.id:'';
+  $('bkDate').value=bk?bk.date:st.date;
   const[hh,mm]=(timeStr||'09:00').split(':').map(Number);
   $('bkName').value=bk?bk.name:'';
   $('bkTel').value=bk?bk.phone:'';
@@ -674,14 +679,15 @@ $('bkSel').onchange=e=>{
 $('bkCan').onclick=()=>closeModal('bkMod');
 $('bkSav').onclick=()=>{
   const id=$('bkId').value||String(Date.now());
+  const recDate=$('bkDate').value||st.date;
   const ex=st.list.find(x=>String(x.id)===String(id));
   const rec={
-    id,date:st.date,time:`${String(selH).padStart(2,'0')}:${String(selM).padStart(2,'0')}`,
+    id,date:recDate,time:`${String(selH).padStart(2,'0')}:${String(selM).padStart(2,'0')}`,
     duration:Math.max(5,+$('bkDur').value||60),name:$('bkName').value.trim()||'Клиент',
     phone:$('bkTel').value.trim(),service:$('bkSrv').value.trim()||'Услуга',
     price:+$('bkPrice').value||0,status:$('bkStat').value,source:ex?(ex.source||'Вручную'):'Вручную'
   };
-  if(ex)Object.assign(ex,rec);else st.list.push(rec);
+  st.date=recDate;(ex)Object.assign(ex,rec);else st.list.push(rec);
   closeModal('bkMod');pushCloud('save',rec);toast('Запись сохранена');
 };
 
@@ -791,19 +797,29 @@ $('bCopy').onclick=()=>{
       </div>
       <div class="dos-foot">
         <span>Последняя услуга: <strong>${esc(c.lastService||'—')}</strong></span>
-        <button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="${esc(c.phone||'')}">Записать</button>
-      </div>
+                <button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="${esc(c.phone||'')}" data-name="${esc(c.name||'')}" data-srv="${esc(c.lastService||'')}">Записать</button>
     </div>`;
   }).join('');
+  box.querySelectorAll('[data-tel]').forEach(btn=>{
   box.querySelectorAll('[data-tel]').forEach(btn=>{
     btn.onclick=()=>{
       closeModal('cliMod');
       openBk('09:00',null);
-      $('bkTel').value=btn.dataset.tel;
-      $('bkTel').dispatchEvent(new Event('input'));
+      if($('bkName')&&btn.dataset.name)$('bkName').value=btn.dataset.name;
+      if($('bkTel')){
+        $('bkTel').value=btn.dataset.tel;
+        $('bkTel').dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      if($('bkSrv')&&btn.dataset.srv){
+        const opt=[...$('bkSrv').options].find(o=>o.text.includes(btn.dataset.srv)||o.value===btn.dataset.srv);
+        if(opt){
+          $('bkSrv').value=opt.value;
+          $('bkSrv').dispatchEvent(new Event('change',{bubbles:true}));
+        }
+      }
     };
   });
-}
+
 $('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
 $('cliSearch').oninput=renderClientsBase;
 $('cliClose').onclick=()=>closeModal('cliMod');
