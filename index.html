@@ -496,7 +496,8 @@ function render(){
   $('dHead').textContent=dt.toLocaleDateString('ru-RU',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 
   const q=$('qInp').value.trim().toLowerCase();
-  const dayBks=st.list.filter(b=>b.date===st.date).sort((a,b)=>toMin(a.time)-toMin(b.time));
+  const dayBks=st.list.filter(b=>b.date===st.date).sort((
+    a,b)=>toMin(a.time)-toMin(b.time));
 
   let paid=0,plan=0;
   dayBks.forEach(b=>{const p=+b.price||0;if(b.status==='Оплачено')paid+=p;if(b.status!=='Не пришёл')plan+=p;});
@@ -520,7 +521,11 @@ function render(){
     if(cursor<endM)items.push({type:'free',from:cursor,to:endM});
     dayBks.filter(b=>b.status==='Не пришёл').forEach(b=>items.push({type:'bk',bk:b}));
   }else{
-    dayBks.filter(b=>`${b.name} ${b.phone} ${b.service}`.toLowerCase().includes(q)).forEach(b=>items.push({type:'bk',bk:b}));
+        st.list
+      .filter(b=>`${b.name} ${b.phone} ${b.service}`.toLowerCase().includes(q))
+      .sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))
+      .forEach(b=>items.push({type:'bk',bk:b,showDate:true}));
+
   }
 
   items.forEach(it=>{
@@ -542,7 +547,7 @@ function render(){
       card.innerHTML=`
         <div class="bk-top">
           <div class="bk-l"><span class="tbadge">${b.time} – ${eTime}</span><span class="bk-name">${esc(b.name||'Клиент')}</span>${cBadge}</div>
-          <span class="badge ${sc}">${esc(b.status||'Записан')}</span>
+          <span class="tbadge">${it.showDate?b.date.split('-').reverse().join('.')+' · ':''}${b.time} – ${eTime}</span>
         </div>
         <div class="bk-mid">
           <div><strong>${esc(b.service||'Услуга')}</strong> (${fmtDur(dur)}) · <strong>${(+b.price||0).toLocaleString('ru-RU')} ₽</strong></div>
@@ -716,6 +721,48 @@ $('bCopy').onclick=()=>{
 };
 
 initWheels();applyTheme();render();syncCloud();
+  function renderClientsBase(){
+  const q=($('cliSearch').value||'').trim().toLowerCase();
+  const all=Object.values(st.clients||{});
+  const filtered=all.filter(c=>`${c.name||''} ${c.phone||''} ${c.status||''} ${c.lastService||''}`.toLowerCase().includes(q));
+  $('cliTotal').textContent=all.length;
+  const box=$('cliList');
+  if(!filtered.length){
+    box.innerHTML='<div style="text-align:center;color:var(--txt2);padding:20px 0;font-size:13px">Клиенты не найдены</div>';
+    return;
+  }
+  box.innerHTML=filtered.map(c=>{
+    const stCls=c.status==='VIP'?'vip':(c.status==='Постоянный'?'reg':(c.status==='Риск'?'risk':'new'));
+    const rawTel=(c.phone||'').replace(/[^+\d]/g,'');
+    return `<div class="dossier" style="margin-bottom:0">
+      <div class="dos-top">
+        <span>${esc(c.name||'Без имени')} ${c.phone?`· <a class="bk-tel" href="tel:${rawTel}">${esc(c.phone)}</a>`:''}</span>
+        <span class="c-tag ${stCls}">${esc(c.status||'Новичок')}</span>
+      </div>
+      <div class="dos-grid">
+        <div class="dos-box"><div class="dos-v">${c.paid||0} / ${c.noShows||0}</div><div class="dos-l">Визиты / Неявки</div></div>
+        <div class="dos-box"><div class="dos-v">${(+c.ltv||0).toLocaleString('ru-RU')} ₽</div><div class="dos-l">Потрачено (LTV)</div></div>
+        <div class="dos-box"><div class="dos-v">${c.inCalls||0} / ${c.outCalls||0}</div><div class="dos-l">Вх / Исх звонки</div></div>
+      </div>
+      <div class="dos-foot">
+        <span>Последняя услуга: <strong>${esc(c.lastService||'—')}</strong></span>
+        <button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="${esc(c.phone||'')}">Записать</button>
+      </div>
+    </div>`;
+  }).join('');
+  box.querySelectorAll('[data-tel]').forEach(btn=>{
+    btn.onclick=()=>{
+      closeModal('cliMod');
+      openBk('09:00',null);
+      $('bkTel').value=btn.dataset.tel;
+      $('bkTel').dispatchEvent(new Event('input'));
+    };
+  });
+}
+$('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
+$('cliSearch').oninput=renderClientsBase;
+$('cliClose').onclick=()=>closeModal('cliMod');
+
 </script>
 </body>
 </html>
