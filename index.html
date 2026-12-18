@@ -814,28 +814,33 @@ $('bCopy').onclick=()=>{
     </div>`;
   }).join('');
   box.querySelectorAll('[data-tel]').forEach(btn=>{
-    btn.onclick=()=>{
+        btn.onclick=()=>{
+      const {tel,name,srv}=btn.dataset;
       closeModal('cliMod');
-      openBk('09:00',null);
       setTimeout(()=>{
-        if($('bkName')&&btn.dataset.name)$('bkName').value=btn.dataset.name;
+        openBk('09:00',null);
+        if($('bkName')&&name)$('bkName').value=name;
         if($('bkTel')){
-          $('bkTel').value=btn.dataset.tel;
+          $('bkTel').value=tel;
           $('bkTel').dispatchEvent(new Event('input',{bubbles:true}));
         }
-        if($('bkSel')&&btn.dataset.srv){
-          const opt=[...$('bkSel').options].find(o=>o.text.includes(btn.dataset.srv));
+        if($('bkSel')&&srv){
+          const opt=[...$('bkSel').options].find(o=>o.text.includes(srv));
           if(opt){
             $('bkSel').value=opt.value;
             $('bkSel').dispatchEvent(new Event('change',{bubbles:true}));
           }
         }
-      },30);
+      },100);
     };
   });
 }
 $('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
-$('cliSearch').oninput=renderClientsBase;
+$('cliSearch').oninput=e=>{
+  const v=e.target.value;
+  if(/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
+  renderClientsBase();
+};
 $('cliClose').onclick=()=>closeModal('cliMod');
 
 initWheels();applyTheme();render();syncCloud();
