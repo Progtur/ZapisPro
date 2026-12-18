@@ -250,6 +250,19 @@ svg.ico{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap
     </div>
   </div>
 </div>
+<div class="mbg" id="cliMod">
+  <div class="mod">
+    <div class="mtitle">База клиентов (<span id="cliTotal">0</span>)</div>
+    <div class="sbox" style="margin-bottom:10px">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" class="sinp" id="cliSearch" placeholder="Поиск по имени, телефону или статусу...">
+    </div>
+    <div id="cliList" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto"></div>
+    <div class="mbtns" style="grid-template-columns:1fr;margin-top:12px">
+      <button type="button" class="btn-s" id="cliClose">Закрыть</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
