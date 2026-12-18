@@ -801,7 +801,6 @@ $('bCopy').onclick=()=>{
     </div>`;
   }).join('');
   box.querySelectorAll('[data-tel]').forEach(btn=>{
-  box.querySelectorAll('[data-tel]').forEach(btn=>{
     btn.onclick=()=>{
       closeModal('cliMod');
       openBk('09:00',null);
@@ -810,16 +809,15 @@ $('bCopy').onclick=()=>{
         $('bkTel').value=btn.dataset.tel;
         $('bkTel').dispatchEvent(new Event('input',{bubbles:true}));
       }
-      if($('bkSrv')&&btn.dataset.srv){
-        const opt=[...$('bkSrv').options].find(o=>o.text.includes(btn.dataset.srv)||o.value===btn.dataset.srv);
+      if($('bkSel')&&btn.dataset.srv){
+        const opt=[...$('bkSel').options].find(o=>o.text.includes(btn.dataset.srv)||o.value===btn.dataset.srv);
         if(opt){
-          $('bkSrv').value=opt.value;
-          $('bkSrv').dispatchEvent(new Event('change',{bubbles:true}));
+          $('bkSel').value=opt.value;
+          $('bkSel').dispatchEvent(new Event('change',{bubbles:true}));
         }
       }
     };
   });
-
 $('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
 $('cliSearch').oninput=renderClientsBase;
 $('cliClose').onclick=()=>closeModal('cliMod');
