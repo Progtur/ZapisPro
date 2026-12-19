@@ -811,85 +811,96 @@ $('setSav').onclick=async()=>{
   closeModal('setMod');render();toast('Настройки сохранены');
   try{
     const r=await jsonp({
-action:'save_settings',
-vip_visits:st.cfg.vip_visits,vip_ltv:st.cfg.vip_ltv,
-reg_visits:st.cfg.reg_visits,risk_noshows:st.cfg.risk_noshows,
-ai_remind:st.cfg.ai_remind
-});
-if(r&&r.clients){st.clients=r.clients;localStorage.setItem('zp_clients',JSON.stringify(st.clients));render();}
-setPill('','Облако');
-}catch(e){syncCloud();}
+      action:'save_settings',
+      vip_visits:st.cfg.vip_visits,vip_ltv:st.cfg.vip_ltv,
+      reg_visits:st.cfg.reg_visits,risk_noshows:st.cfg.risk_noshows,
+      ai_remind:st.cfg.ai_remind
+    });
+    if(r&&r.clients){st.clients=r.clients;localStorage.setItem('zp_clients',JSON.stringify(st.clients));render();}
+    setPill('','Облако');
+  }catch(e){syncCloud();}
 };
+
 const shift=d=>{const x=new Date(st.date+'T12:00:00');x.setDate(x.getDate()+d);st.date=x.toISOString().slice(0,10);render();};
-$('bPrev').onclick=()=>shift(-1);$('bNext').onclick=()=>shift(1);$('bTod').onclick=()=>{st.date=new Date().toISOString().slice(0,10);render();};
+$('bPrev').onclick=()=>shift(-1);$('bNext').onclick=()=>shift(1);
+$('bTod').onclick=()=>{st.date=new Date().toISOString().slice(0,10);render();};
 $('dPick').onchange=e=>{if(e.target.value){st.date=e.target.value;render();}};
 $('qInp').oninput=e=>{
-const v=e.target.value;
-if(/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
-render();
+  const v=e.target.value;
+  if(/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
+  render();
 };
 $('bSync').onclick=()=>{syncCloud();toast('Обновление...');};
 $('bTheme').onclick=()=>{st.theme=st.theme==='light'?'dark':'light';localStorage.setItem('zp_theme',st.theme);applyTheme();};
 $('bCopy').onclick=()=>{
-const arr=st.list.filter(b=>b.date===st.date&&b.status!=='Не пришёл').sort((a,b)=>toMin(a.time)-toMin(b.time));
-const h=📅 ${st.cfg.company} (${st.date.split('-').reverse().join('.')});
-const txt=arr.length?h+'\n'+arr.map(b=>${b.time}–${fromMin(toMin(b.time)+(+b.duration||60))} ${b.name} (${b.service}, ${b.price} ₽) ${b.phone||''}).join('\n'):h+'\nЗаписей нет';
-navigator.clipboard?.writeText(txt);toast('Скопировано для мастера');
+  const arr=st.list.filter(b=>b.date===st.date&&b.status!=='Не пришёл').sort((a,b)=>toMin(a.time)-toMin(b.time));
+  const h='📅 '+st.cfg.company+' ('+st.date.split('-').reverse().join('.')+')';
+  const txt=arr.length?h+'\n'+arr.map(b=>b.time+'–'+fromMin(toMin(b.time)+(+b.duration||60))+' '+b.name+' ('+b.service+', '+b.price+' ₽) '+(b.phone||'')).join('\n'):h+'\nЗаписей нет';
+  navigator.clipboard?.writeText(txt);toast('Скопировано для мастера');
 };
+
 function renderClientsBase(){
-const rawQ=($('cliSearch').value||'').trim().toLowerCase();
-const qDigits=rawQ.replace(/\D/g,'').replace(/^8/,'7');
-const rank={VIP:1,'Постоянный':2,'Новичок':3,'Риск':4};
-const all=Object.values(st.clients||{}).sort((a,b)=>{
-const ra=rank[a.status]||3,rb=rank[b.status]||3;
-if(ra!==rb)return ra-rb;
-if((+b.ltv||0)!==(+a.ltv||0))return (+b.ltv||0)-(+a.ltv||0);
-return (+b.paid||0)-(+a.paid||0);
-});
-const filtered=all.filter(c=>{
-if(!rawQ)return true;
-const txt=${c.name||''} ${c.phone||''} ${c.status||''} ${c.lastService||''}.toLowerCase();
-const pDigits=(c.phone||'').replace(/\D/g,'').replace(/^8/,'7');
-return txt.includes(rawQ)||(qDigits.length>=3&&pDigits.includes(qDigits));
-});
-$('cliTotal').textContent=all.length;
-const box=$('cliList');
-if(!filtered.length){
-box.innerHTML='Клиенты не найдены';
-return;
-}
-box.innerHTML=filtered.map(c=>{
-const stCls=c.status==='VIP'?'vip':(c.status==='Постоянный'?'reg':(c.status==='Риск'?'risk':'new'));
-const rawTel=(c.phone||'').replace(/[^+\d]/g,'');
-return <div class="dossier" style="margin-bottom:0"> <div class="dos-top"> <span>${esc(c.name||'Без имени')} ${c.phone?· ${esc(c.phone)}:''}</span> <span class="c-tag ${stCls}">${esc(c.status||'Новичок')}</span> </div> <div class="dos-grid"> <div class="dos-box"><div class="dos-v">${c.paid||0} / ${c.noShows||0}</div><div class="dos-l">Визиты / Неявки</div></div> <div class="dos-box"><div class="dos-v">${(+c.ltv||0).toLocaleString('ru-RU')} ₽</div><div class="dos-l">Потрачено (LTV)</div></div> <div class="dos-box"><div class="dos-v">${c.inCalls||0} / ${c.outCalls||0}</div><div class="dos-l">Вх / Исх звонки</div></div> </div> <div class="dos-foot"> <span>Последняя услуга: <strong>${esc(c.lastService||'—')}</strong></span> <button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="${esc(c.phone||'')}" data-name="${esc(c.name||'')}" data-srv="${esc(c.lastService||'')}">Записать</button> </div> </div>;
-}).join('');
-box.querySelectorAll('[data-tel]').forEach(btn=>{
-btn.onclick=()=>{
-const {tel,name,srv}=btn.dataset;
-closeModal('cliMod');
-setTimeout(()=>{
-openBk('09:00',null);
-if($('bkName')&&name)$('bkName').value=name;
-if($('bkTel')){
-$('bkTel').value=tel;
-$('bkTel').dispatchEvent(new Event('input',{bubbles:true}));
-}
-if($('bkSel')&&srv){
-const opt=[...$('bkSel').options].find(o=>o.text.includes(srv));
-if(opt){
-$('bkSel').value=opt.value;
-$('bkSel').dispatchEvent(new Event('change',{bubbles:true}));
-}
-}
-},100);
-};
-});
+  const rawQ=($('cliSearch').value||'').trim().toLowerCase();
+  const qDigits=rawQ.replace(/\D/g,'').replace(/^8/,'7');
+  const rank={VIP:1,'Постоянный':2,'Новичок':3,'Риск':4};
+  const all=Object.values(st.clients||{}).sort((a,b)=>{
+    const ra=rank[a.status]||3,rb=rank[b.status]||3;
+    if(ra!==rb)return ra-rb;
+    if((+b.ltv||0)!==(+a.ltv||0))return (+b.ltv||0)-(+a.ltv||0);
+    return (+b.paid||0)-(+a.paid||0);
+  });
+  const filtered=all.filter(c=>{
+    if(!rawQ)return true;
+    const txt=(c.name||'')+' '+(c.phone||'')+' '+(c.status||'')+' '+(c.lastService||'');
+    const pDigits=(c.phone||'').replace(/\D/g,'').replace(/^8/,'7');
+    return txt.toLowerCase().includes(rawQ)||(qDigits.length>=3&&pDigits.includes(qDigits));
+  });
+  $('cliTotal').textContent=all.length;
+  const box=$('cliList');
+  if(!filtered.length){
+    box.innerHTML='<div style="text-align:center;color:var(--txt2);padding:20px 0;font-size:13px">Клиенты не найдены</div>';
+    return;
+  }
+  box.innerHTML=filtered.map(c=>{
+    const stCls=c.status==='VIP'?'vip':(c.status==='Постоянный'?'reg':(c.status==='Риск'?'risk':'new'));
+    const rawTel=(c.phone||'').replace(/[^+\d]/g,'');
+    const telHtml=c.phone?' · <a class="bk-tel" href="tel:'+rawTel+'">'+esc(c.phone)+'</a>':'';
+    return '<div class="dossier" style="margin-bottom:0">'
+      +'<div class="dos-top"><span>'+esc(c.name||'Без имени')+telHtml+'</span><span class="c-tag '+stCls+'">'+esc(c.status||'Новичок')+'</span></div>'
+      +'<div class="dos-grid">'
+      +'<div class="dos-box"><div class="dos-v">'+(c.paid||0)+' / '+(c.noShows||0)+'</div><div class="dos-l">Визиты / Неявки</div></div>'
+      +'<div class="dos-box"><div class="dos-v">'+(+c.ltv||0).toLocaleString('ru-RU')+' ₽</div><div class="dos-l">Потрачено (LTV)</div></div>'
+      +'<div class="dos-box"><div class="dos-v">'+(c.inCalls||0)+' / '+(c.outCalls||0)+'</div><div class="dos-l">Вх / Исх звонки</div></div>'
+      +'</div>'
+      +'<div class="dos-foot"><span>Последняя услуга: <strong>'+esc(c.lastService||'—')+'</strong></span>'
+      +'<button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="'+esc(c.phone||'')+'" data-name="'+esc(c.name||'')+'" data-srv="'+esc(c.lastService||'')+'">Записать</button>'
+      +'</div></div>';
+  }).join('');
+  box.querySelectorAll('[data-tel]').forEach(btn=>{
+    btn.onclick=()=>{
+      const {tel,name,srv}=btn.dataset;
+      closeModal('cliMod');
+      setTimeout(()=>{
+        openBk('09:00',null);
+        if($('bkName')&&name)$('bkName').value=name;
+        if($('bkTel')){$('bkTel').value=tel;$('bkTel').dispatchEvent(new Event('input',{bubbles:true}));}
+        if($('bkSel')&&srv){
+          const opt=[...$('bkSel').options].find(o=>o.text.includes(srv));
+          if(opt){$('bkSel').value=opt.value;$('bkSel').dispatchEvent(new Event('change',{bubbles:true}));}
+        }
+      },100);
+    };
+  });
 }
 $('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
 $('cliSearch').oninput=e=>{
-const v=e.target.value;
-if(/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
-renderClientsBase();
+  const v=e.target.value;
+  if(/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
+  renderClientsBase();
 };
 $('cliClose').onclick=()=>closeModal('cliMod');
+
 initWheels();applyTheme();render();syncCloud();
+</script>
+</body>
+</html>
