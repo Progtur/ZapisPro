@@ -291,6 +291,24 @@ mark.hl{background:#fef08a;color:inherit;font-weight:700;padding:0;border-radius
     </div>
   </div>
 </div>
+<div class="mbg" id="statMod">
+  <div class="mod" style="max-width:380px">
+    <div class="mtitle">Итоги за <span id="stMonthName">месяц</span></div>
+    <div class="dos-grid" style="grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+      <div class="dos-box" style="padding:10px"><div class="dos-v" id="stPaid" style="font-size:17px;color:var(--grn)">0 ₽</div><div class="dos-l">Оплачено (факт)</div></div>
+      <div class="dos-box" style="padding:10px"><div class="dos-v" id="stPlan" style="font-size:17px;color:var(--pri)">0 ₽</div><div class="dos-l">Общий план</div></div>
+      <div class="dos-box" style="padding:10px"><div class="dos-v" id="stVisits" style="font-size:16px">0</div><div class="dos-l">Оплачено визитов</div></div>
+      <div class="dos-box" style="padding:10px"><div class="dos-v" id="stAvg" style="font-size:16px">0 ₽</div><div class="dos-l">Средний чек</div></div>
+    </div>
+    <div class="dossier" style="margin-bottom:0;display:flex;justify-content:space-between">
+      <span>Ожидают визита: <strong id="stWait">0</strong></span>
+      <span style="color:var(--red)">Неявок: <strong id="stNo">0</strong></span>
+    </div>
+    <div class="mbtns" style="grid-template-columns:1fr;margin-top:14px">
+      <button type="button" class="btn-s" id="stClose">Закрыть</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 <script>
@@ -826,6 +844,9 @@ $('setSav').onclick=async()=>{
   try{
     const r=await jsonp({
       action:'save_settings',
+      company_name:st.cfg.company,
+      work_start:st.cfg.start,
+      work_end:st.cfg.end,
       vip_visits:st.cfg.vip_visits,vip_ltv:st.cfg.vip_ltv,
       reg_visits:st.cfg.reg_visits,risk_noshows:st.cfg.risk_noshows,
       ai_remind:st.cfg.ai_remind
@@ -915,6 +936,26 @@ $('cliSearch').oninput=e=>{
   renderClientsBase();
 };
 $('cliClose').onclick=()=>closeModal('cliMod');
+$('cashCard').onclick=()=>{
+  const ym=st.date.slice(0,7);
+  const dt=new Date(st.date+'T12:00:00');
+  $('stMonthName').textContent=dt.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  let paid=0,plan=0,vCnt=0,wCnt=0,nCnt=0;
+  st.list.filter(b=>String(b.date||'').startsWith(ym)).forEach(b=>{
+    const p=+b.price||0;
+    if(b.status==='Оплачено'){paid+=p;plan+=p;vCnt++;}
+    else if(b.status==='Не пришёл'){nCnt++;}
+    else{plan+=p;wCnt++;}
+  });
+  $('stPaid').textContent=paid.toLocaleString('ru-RU')+' ₽';
+  $('stPlan').textContent=plan.toLocaleString('ru-RU')+' ₽';
+  $('stVisits').textContent=vCnt;
+  $('stAvg').textContent=(vCnt?Math.round(paid/vCnt):0).toLocaleString('ru-RU')+' ₽';
+  $('stWait').textContent=wCnt;
+  $('stNo').textContent=nCnt;
+  openModal('statMod');
+};
+$('stClose').onclick=()=>closeModal('statMod');
 
 initWheels();applyTheme();render();syncCloud();
 const favSvg='<svg xmlns="http://www.w3.'+'org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3730a3"/><stop offset="55%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M32 14L47 50h-6.5l-3.2-8H26.7l-3.2 8H17L32 14zm0 11.5L28.8 36h6.4L32 25.5z" fill="#fff"/><rect x="44" y="13" width="5.5" height="14" rx="2.75" fill="#38bdf8"/></svg>';
