@@ -32,7 +32,7 @@ svg.ico{width:17px;height:17px;stroke:currentColor;stroke-width:2;stroke-linecap
 .hdr{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surf);padding:9px 10px;border-radius:16px;border:1px solid var(--brd);box-shadow:var(--sh);margin-bottom:12px}
 .brand{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .b-mark{position:relative;width:34px;height:34px;border-radius:10px;background:var(--grad);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0;box-shadow:0 3px 10px rgba(79,70,229,.3)}
-.b-mark::after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:#38bdf8}
+.b-mark::after{content:'';position:absolute;top:6px;right:6px;width:3.5px;height:10px;border-radius:2px;background:#38bdf8}
 .b-info{min-width:0;flex:1}
 .b-title{font-size:17px;font-weight:800;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.15}
 .b-sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:12px;color:var(--txt2);min-width:0}
@@ -901,7 +901,8 @@ $('cliSearch').oninput=e=>{
 $('cliClose').onclick=()=>closeModal('cliMod');
 
 initWheels();applyTheme();render();syncCloud();
-const favSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3730a3"/><stop offset="55%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M32 14L47 50h-6.5l-3.2-8H26.7l-3.2 8H17L32 14zm0 11.5L28.8 36h6.4L32 25.5z" fill="#fff"/><circle cx="47" cy="18" r="4" fill="#38bdf8"/></svg>';
+const favSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3730a3"/><stop offset="55%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M32 14L47 50h-6.5l-3.2-8H26.7l-3.2 8H17L32 14zm0 11.5L28.8 36h6.4L32 25.5z" fill="#fff"/><rect x="44" y="13" width="5.5" height="14" rx="2.75" fill="#38bdf8"/>
+';
 $('favIco').href='data:image/svg+xml,'+encodeURIComponent(favSvg);
 
 </script>
