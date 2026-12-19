@@ -668,18 +668,19 @@ function render(){
       const cStatus=cl?cl.status:'Новичок';
       const cBadge=norm?`<span class="c-tag ${tagClass(cStatus)}">${esc(cStatus)}</span>`:'';
       const card=document.createElement('div');card.className='bk '+sc;
-      card.innerHTML=`
+            card.innerHTML=`
         <div class="bk-top">
-          <div class="bk-l"><span class="bk-name">${esc(b.name||'Клиент')}</span>${cBadge}</div>
+          <div class="bk-l"><span class="bk-name">${hl(b.name||'Клиент',q)}</span>${cBadge}</div>
           <span class="tbadge">${it.showDate?b.date.split('-').reverse().join('.')+' · ':''}${b.time} – ${eTime}</span>
         </div>
         <div class="bk-mid">
-          <div><strong>${esc(b.service||'Услуга')}</strong> (${fmtDur(dur)}) · <strong>${(+b.price||0).toLocaleString('ru-RU')} ₽</strong></div>
+          <div><strong>${hl(b.service||'Услуга',q)}</strong> (${fmtDur(dur)}) · <strong>${(+b.price||0).toLocaleString('ru-RU')} ₽</strong></div>
           <div style="display:flex;align-items:center;gap:8px">
-            ${b.phone?`<a class="bk-tel" href="tel:${rawTel}">${esc(b.phone)}</a>`:''}
+            ${b.phone?`<a class="bk-tel" href="tel:${rawTel}">${hl(b.phone,q)}</a>`:''}
             <span class="bk-src">${esc(b.source||'Вручную')}</span>
           </div>
         </div>
+
         <div class="bk-acts">
           <button type="button" class="abtn paid ${b.status==='Оплачено'?'on':''}" data-a="paid">Оплата</button>
           <button type="button" class="abtn no ${b.status==='Не пришёл'?'on':''}" data-a="no">Неявка</button>
@@ -878,15 +879,15 @@ function renderClientsBase(){
   box.innerHTML=filtered.map(c=>{
     const stCls=c.status==='VIP'?'vip':(c.status==='Постоянный'?'reg':(c.status==='Риск'?'risk':'new'));
     const rawTel=(c.phone||'').replace(/[^+\d]/g,'');
-    const telHtml=c.phone?' · <a class="bk-tel" href="tel:'+rawTel+'">'+esc(c.phone)+'</a>':'';
+        const telHtml=c.phone?' · <a class="bk-tel" href="tel:'+rawTel+'">'+hl(c.phone,rawQ)+'</a>':'';
     return '<div class="dossier" style="margin-bottom:0">'
-      +'<div class="dos-top"><span>'+esc(c.name||'Без имени')+telHtml+'</span><span class="c-tag '+stCls+'">'+esc(c.status||'Новичок')+'</span></div>'
+      +'<div class="dos-top"><span>'+hl(c.name||'Без имени',rawQ)+telHtml+'</span><span class="c-tag '+stCls+'">'+esc(c.status||'Новичок')+'</span></div>'
       +'<div class="dos-grid">'
       +'<div class="dos-box"><div class="dos-v">'+(c.paid||0)+' / '+(c.noShows||0)+'</div><div class="dos-l">Визиты / Неявки</div></div>'
       +'<div class="dos-box"><div class="dos-v">'+(+c.ltv||0).toLocaleString('ru-RU')+' ₽</div><div class="dos-l">Потрачено (LTV)</div></div>'
       +'<div class="dos-box"><div class="dos-v">'+(c.inCalls||0)+' / '+(c.outCalls||0)+'</div><div class="dos-l">Вх / Исх звонки</div></div>'
       +'</div>'
-      +'<div class="dos-foot"><span>Последняя услуга: <strong>'+esc(c.lastService||'—')+'</strong></span>'
+      +'<div class="dos-foot"><span>Последняя услуга: <strong>'+hl(c.lastService||'—',rawQ)+'</strong></span>'
       +'<button type="button" class="chip" style="padding:2px 8px;font-size:11px" data-tel="'+esc(c.phone||'')+'" data-name="'+esc(c.name||'')+'" data-srv="'+esc(c.lastService||'')+'">Записать</button>'
       +'</div></div>';
   }).join('');
