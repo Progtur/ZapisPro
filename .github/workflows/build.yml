@@ -21,72 +21,29 @@ jobs:
       - name: Generate Airida Adaptive Icon & Splash Screen
         run: |
           python3 - << 'EOF'
-          import os, subprocess
-
+          import os
           ns = "http://schemas.android." + "com/apk/res/android"
+          svg_ns = "http://www.w3." + "org/2000/svg"
           res = "app/src/main/res"
-          for d in ["drawable", "mipmap-anydpi-v26", "values",
-                    "mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
+          for d in ["drawable", "mipmap-anydpi-v26", "values", "mipmap-mdpi", "mipmap-hdpi", "mipmap-xhdpi", "mipmap-xxhdpi", "mipmap-xxxhdpi"]:
               os.makedirs(f"{res}/{d}", exist_ok=True)
-
           with open(f"{res}/drawable/ic_launcher_bg.xml", "w") as f:
-              f.write(f'''<?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="{ns}" android:shape="rectangle">
-              <gradient android:angle="315" android:startColor="#3730A3" android:centerColor="#4F46E5" android:endColor="#7C3AED" android:type="linear"/>
-          </shape>''')
-
+              f.write(f'<?xml version="1.0" encoding="utf-8"?><shape xmlns:android="{ns}" android:shape="rectangle"><gradient android:angle="315" android:startColor="#3730A3" android:centerColor="#4F46E5" android:endColor="#7C3AED" android:type="linear"/></shape>')
           with open(f"{res}/drawable/ic_launcher_fg.xml", "w") as f:
-              f.write(f'''<?xml version="1.0" encoding="utf-8"?>
-          <vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#FFFFFF" android:pathData="M54,30 L72,76 L64,76 L60,65.5 L48,65.5 L44,76 L36,76 Z M54,44.5 L50,57.5 L58,57.5 Z"/>
-              <path android:fillColor="#38BDF8" android:pathData="M73,30 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"/>
-          </vector>''')
-
-          adaptive = f'''<?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="{ns}">
-              <background android:drawable="@drawable/ic_launcher_bg"/>
-              <foreground android:drawable="@drawable/ic_launcher_fg"/>
-          </adaptive-icon>'''
+              f.write(f'<?xml version="1.0" encoding="utf-8"?><vector xmlns:android="{ns}" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#FFFFFF" android:pathData="M54,30 L72,76 L64,76 L60,65.5 L48,65.5 L44,76 L36,76 Z M54,44.5 L50,57.5 L58,57.5 Z"/><path android:fillColor="#38BDF8" android:pathData="M73,30 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0"/></vector>')
+          adaptive = f'<?xml version="1.0" encoding="utf-8"?><adaptive-icon xmlns:android="{ns}"><background android:drawable="@drawable/ic_launcher_bg"/><foreground android:drawable="@drawable/ic_launcher_fg"/></adaptive-icon>'
           for name in ["ic_launcher.xml", "ic_launcher_round.xml"]:
               with open(f"{res}/mipmap-anydpi-v26/{name}", "w") as f:
                   f.write(adaptive)
-
           with open(f"{res}/drawable/splash_bg.xml", "w") as f:
-              f.write(f'''<?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="{ns}">
-              <item><color android:color="#EEF2FF"/></item>
-              <item android:width="120dp" android:height="120dp" android:gravity="center">
-                  <shape android:shape="rectangle">
-                      <corners android:radius="28dp"/>
-                      <gradient android:angle="315" android:startColor="#3730A3" android:centerColor="#4F46E5" android:endColor="#7C3AED" android:type="linear"/>
-                  </shape>
-              </item>
-              <item android:width="136dp" android:height="136dp" android:gravity="center" android:drawable="@drawable/ic_launcher_fg"/>
-          </layer-list>''')
-
+              f.write(f'<?xml version="1.0" encoding="utf-8"?><layer-list xmlns:android="{ns}"><item><color android:color="#EEF2FF"/></item><item android:width="120dp" android:height="120dp" android:gravity="center"><shape android:shape="rectangle"><corners android:radius="28dp"/><gradient android:angle="315" android:startColor="#3730A3" android:centerColor="#4F46E5" android:endColor="#7C3AED" android:type="linear"/></shape></item><item android:width="136dp" android:height="136dp" android:gravity="center" android:drawable="@drawable/ic_launcher_fg"/></layer-list>')
           with open(f"{res}/values/styles.xml", "w") as f:
-              f.write('''<?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
-                  <item name="android:windowBackground">@drawable/splash_bg</item>
-              </style>
-          </resources>''')
-
-          svg = '<svg xmlns="http://www.w3.' + 'org/2000/svg" viewBox="0 0 512 512">'
-            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#3730a3"/><stop offset="55%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7c3aed"/>
-            </linearGradient></defs>
-            <rect width="512" height="512" rx="112" fill="url(#g)"/>
-            <path d="M256 112L376 400h-52l-25.6-64h-84.8L188 400h-52L256 112zm0 92l-25.6 84h51.2L256 204z" fill="#fff"/>
-            <circle cx="376" cy="144" r="32" fill="#38bdf8"/>
-          </svg>'''
+              f.write('<?xml version="1.0" encoding="utf-8"?><resources><style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar"><item name="android:windowBackground">@drawable/splash_bg</item></style></resources>')
+          svg = f'<svg xmlns="{svg_ns}" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3730a3"/><stop offset="55%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#7c3aed"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M256 112L376 400h-52l-25.6-64h-84.8L188 400h-52L256 112zm0 92l-25.6 84h51.2L256 204z" fill="#fff"/><circle cx="376" cy="144" r="32" fill="#38bdf8"/></svg>'
           with open("/tmp/icon.svg", "w") as f:
               f.write(svg)
-
-          sizes = {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}
-          for folder, px in sizes.items():
+          for folder, px in {"mipmap-mdpi": 48, "mipmap-hdpi": 72, "mipmap-xhdpi": 96, "mipmap-xxhdpi": 144, "mipmap-xxxhdpi": 192}.items():
               for fn in ["ic_launcher.png", "ic_launcher_round.png"]:
-                  subprocess.run(["python3", "-c", f"import PIL" ], stderr=subprocess.DEVNULL)
                   os.system(f"rsvg-convert -w {px} -h {px} /tmp/icon.svg -o {res}/{folder}/{fn} 2>/dev/null || convert -background none -resize {px}x{px} /tmp/icon.svg {res}/{folder}/{fn} 2>/dev/null || true")
           EOF
 
