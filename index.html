@@ -116,6 +116,7 @@ svg.ico{width:17px;height:17px;stroke:currentColor;stroke-width:2;stroke-linecap
 .dev-badge{font-size:11px;color:var(--txt2);background:var(--surf2);border:1px solid var(--brd);border-radius:9px;padding:7px 10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:300;white-space:nowrap}
 .toast.show{opacity:1}
+mark.hl{background:var(--pri-s);color:var(--pri);font-weight:700;padding:0 2px;border-radius:4px}
 </style>
 </head>
 <body>
@@ -491,7 +492,18 @@ const toMin=t=>{const[h,m]=String(t||'09:00').split(':').map(Number);return(h||0
 const fromMin=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
 const fmtDur=m=>m>=60?`${Math.floor(m/60)} ч${m%60?' '+m%60+' мин':''}`:`${m} мин`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
+function hl(text,rawQ){
+  const s=String(text||'');
+  const q=String(rawQ||'').trim();
+  if(!q)return esc(s);
+  const qD=q.replace(/\D/g,'').replace(/^8/,'7');
+  if(qD.length>=2&&/^[\d+()\s-]+$/.test(q)){
+    const pat=qD.split('').map(d=>d==='7'?'(?:\\+?7|8)':d).join('[\\s()\\-]*');
+    try{return esc(s).replace(new RegExp('('+pat+')','gi'),'<mark class="hl">$1</mark>');}catch(e){}
+  }
+  const safe=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return esc(s).replace(new RegExp('('+safe+')','gi'),'<mark class="hl">$1</mark>');
+}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
 
 function applyTheme(){
@@ -526,6 +538,7 @@ function updateDossierUI(phoneVal,autoFillName){
 }
 
 $('bkTel').oninput=e=>{
+  if(e.inputType&&e.inputType.startsWith('delete')){updateDossierUI(e.target.value,false);return;}
   const r=fmtTel(e.target.value);
   e.target.value=r;
   updateDossierUI(r,r.replace(/\D/g,'').length===11);
@@ -826,8 +839,9 @@ $('bPrev').onclick=()=>shift(-1);$('bNext').onclick=()=>shift(1);
 $('bTod').onclick=()=>{st.date=new Date().toISOString().slice(0,10);render();};
 $('dPick').onchange=e=>{if(e.target.value){st.date=e.target.value;render();}};
 $('qInp').oninput=e=>{
+  const isDel=e.inputType&&e.inputType.startsWith('delete');
   const v=e.target.value;
-  if(/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
+  if(!isDel&&/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
   render();
 };
 $('bSync').onclick=()=>{syncCloud();toast('Обновление...');};
@@ -894,8 +908,9 @@ function renderClientsBase(){
 }
 $('bClients').onclick=()=>{$('cliSearch').value='';renderClientsBase();openModal('cliMod');};
 $('cliSearch').oninput=e=>{
+  const isDel=e.inputType&&e.inputType.startsWith('delete');
   const v=e.target.value;
-  if(/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
+  if(!isDel&&/^[\d+()\s-]+$/.test(v)&&v.replace(/\D/g,'').length>0)e.target.value=fmtTel(v);
   renderClientsBase();
 };
 $('cliClose').onclick=()=>closeModal('cliMod');
